@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KANSENSHI DAY SECONDARY SCHOOL | Student Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; background: #e8f5e9; color: #333; }
+    header { background: #2e7d32; color: #fff; padding: 20px; display: flex; align-items: center; gap: 15px; }
+    header img { width: 60px; height: 60px; border-radius: 50%; background: #fff; }
+    header h1 { font-size: 1.6rem; }
+
+    .login-screen { min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+    .login-box { background: #fff; padding: 30px; border-radius: 12px; width: 100%; max-width: 360px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+    .login-box h2 { margin-bottom: 15px; color: #2e7d32; text-align: center; }
+    .login-box input, .login-box select { width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #ccc; }
+    .login-box button { width: 100%; padding: 10px; border: none; border-radius: 8px; background: #2e7d32; color: #fff; font-weight: bold; cursor: pointer; }
+
+    nav { background: #388e3c; padding: 10px; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+    nav a { color: #fff; text-decoration: none; font-weight: bold; }
+
+    .container { max-width: 1000px; margin: auto; padding: 25px 20px; }
+    .card { background: #fff; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 6px 14px rgba(0,0,0,0.1); }
+    .card h2 { color: #2e7d32; margin-bottom: 10px; }
+
+    .subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .subject { background: #c8e6c9; padding: 15px; border-radius: 10px; font-weight: bold; text-align: center; }
+
+    .pdf-list a { display: block; margin-top: 6px; color: #2e7d32; font-weight: bold; text-decoration: none; }
+    footer { text-align: center; padding: 15px; background: #2e7d32; color: #fff; }
+
+    #portal { display: none; }
+    #teacherUpload, #adminPanel { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="login-screen" id="login">
+  <div class="login-box">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Name" />
+    <input type="password" id="password" placeholder="Password" />
+    <select id="role">
+      <option value="student">Student</option>
+      <option value="teacher">Teacher</option>
+      <option value="admin">Admin</option>
+    </select>
+    <button id="loginBtn">Login</button>
+  </div>
+</div>
+
+<div id="portal">
+  <header>
+    <img src="https://via.placeholder.com/60" alt="School Logo" />
+    <h1>KANSENSHI DAY SECONDARY SCHOOL</h1>
+  </header>
+
+  <nav>
+    <a href="#subjects">Subjects</a>
+    <a href="#pdfs">PDFs</a>
+    <a href="#admin">Admin</a>
+  </nav>
+
+  <div class="container">
+
+    <div class="card" id="subjects">
+      <h2>📘 Subjects</h2>
+      <div class="subjects">
+        <div class="subject">📐 Mathematics</div>
+        <div class="subject">📖 English</div>
+        <div class="subject">🧪 Science</div>
+        <div class="subject">🌍 Geography</div>
+        <div class="subject">💻 ICT</div>
+      </div>
+    </div>
+
+    <div class="card" id="pdfs">
+      <h2>📄 PDFs by Subject</h2>
+      <div id="teacherUpload">
+        <select id="pdfSubject">
+          <option>Mathematics</option>
+          <option>English</option>
+          <option>Science</option>
+          <option>Geography</option>
+          <option>ICT</option>
+        </select>
+        <input type="file" id="pdfInput" accept="application/pdf" />
+        <button id="uploadBtn">Upload PDF</button>
+      </div>
+      <div class="pdf-list" id="pdfList"></div>
+    </div>
+
+    <div class="card" id="adminPanel">
+      <h2>🧑‍💼 Admin Panel</h2>
+      <p>✔ View all uploaded PDFs</p>
+      <p>✔ Manage teachers</p>
+      <p>✔ Full access</p>
+    </div>
+
+    <div class="card">
+      <h2>📱 App & 🌐 Online</h2>
+      <p>This portal can be hosted online and installed as an app (PWA).</p>
+      <p>Next step: deploy to Netlify / GitHub Pages.</p>
+    </div>
+
+  </div>
+
+  <footer>© 2026 KANSENSHI DAY SECONDARY SCHOOL | Student Portal</footer>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const TEACHER_PASSWORD = 'teacher123';
+  const ADMIN_PASSWORD = 'admin123';
+  let role = 'student';
+
+  let db;
+  const request = indexedDB.open('SchoolPortalDB', 1);
+
+  request.onupgradeneeded = event => {
+    db = event.target.result;
+    if (!db.objectStoreNames.contains('pdfs')) {
+      db.createObjectStore('pdfs', { keyPath: 'id', autoIncrement: true });
+    }
+  };
+
+  request.onsuccess = event => {
+    db = event.target.result;
+  };
+
+  request.onerror = () => alert('Error initializing database');
+
+  document.getElementById('loginBtn').addEventListener('click', () => {
+    const user = username.value;
+    const pass = password.value;
+    role = document.getElementById('role').value;
+
+    if (!user || !pass) return alert('Fill all fields');
+
+    if (role === 'teacher' && pass !== TEACHER_PASSWORD) return alert('Invalid teacher password');
+    if (role === 'admin' && pass !== ADMIN_PASSWORD) return alert('Invalid admin password');
+
+    login.style.display = 'none';
+    portal.style.display = 'block';
+
+    if (role === 'teacher') document.getElementById('teacherUpload').style.display = 'block';
+    if (role === 'admin') document.getElementById('adminPanel').style.display = 'block';
+
+    displayPDFs();
+  });
+
+  document.getElementById('uploadBtn').addEventListener('click', () => {
+    if (!db) return alert('Database not ready');
+    const file = pdfInput.files[0];
+    const subject = pdfSubject.value;
+    if (!file) return alert('Select a PDF');
+
+    const transaction = db.transaction(['pdfs'], 'readwrite');
+    const store = transaction.objectStore('pdfs');
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      store.add({ name: file.name, subject, data: reader.result, uploadedBy: username.value });
+      transaction.oncomplete = () => displayPDFs();
+      transaction.onerror = () => alert('Error storing PDF');
+    };
+    reader.readAsArrayBuffer(file);
+  });
+
+  function displayPDFs() {
+    if (!db) return;
+    const list = document.getElementById('pdfList');
+    list.innerHTML = '';
+
+    const transaction = db.transaction(['pdfs'], 'readonly');
+    const store = transaction.objectStore('pdfs');
+    const getAll = store.getAll();
+
+    getAll.onsuccess = () => {
+      getAll.result.forEach(p => {
+        const a = document.createElement('a');
+        const blob = new Blob([p.data], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        a.href = url;
+        a.target = '_blank';
+        a.textContent = `📄 ${p.subject} - ${p.name} (uploaded by ${p.uploadedBy})`;
+        list.appendChild(a);
+      });
+    };
+  }
+});
+</script>
+
+</body>
+</html>
