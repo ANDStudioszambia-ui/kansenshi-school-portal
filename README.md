@@ -1,0 +1,1 @@
+# kansenshi-school-portal
